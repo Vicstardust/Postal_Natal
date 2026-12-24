@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Postal Vítor Paulo Ferreira - Especial</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Dancing+Script:wght@600&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{display:flex;align-items:center;justify-content:center;
+       background:radial-gradient(circle at 50% 25%,#1e3a5f,#0a1428 80%);
+       font-family:'Montserrat',sans-serif;font-size:18px; /* base +2pt */
+       overflow:hidden;color:#fff;padding:20px}
+  canvas{position:fixed;top:0;left:0;pointer-events:none;z-index:0}
+
+  /* Container centralizado (vertical + horizontal) */
+  .stage{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;
+         width:100%;height:100%;text-align:center}
+
+  /* ===== PRENDA ===== */
+  .gift{position:absolute;width:220px;height:220px;cursor:pointer;
+        animation:glow 2.2s infinite;transition:all .8s ease;
+        display:flex;align-items:center;justify-content:center}
+  @keyframes glow{0%,100%{filter:drop-shadow(0 0 12px #ffd700)}
+                  50%{filter:drop-shadow(0 0 34px #4a90e2)}}
+  .gift .body{width:100%;height:100%;border-radius:14px;position:relative;
+              background:linear-gradient(135deg,#1e3a5f,#2c5f8f);
+              box-shadow:0 15px 40px rgba(0,0,0,.6)}
+  .gift .body:before{content:"";position:absolute;left:95px;top:0;width:30px;height:100%;
+                     background:linear-gradient(#f1c40f,#d4ac0d)}
+  .gift .body:after{content:"";position:absolute;top:95px;left:0;width:100%;height:30px;
+                    background:linear-gradient(#f1c40f,#d4ac0d)}
+  .gift .top{position:absolute;top:-26px;left:-8px;width:236px;height:52px;
+             background:linear-gradient(135deg,#2c5f8f,#1e3a5f);border-radius:10px;
+             transition:transform .9s ease}
+  .gift .bow{position:absolute;top:-82px;left:50%;transform:translateX(-50%);
+             font-size:64px;transition:all .9s ease}
+  .gift.opened .top{transform:translateY(-280px) rotate(22deg)}
+  .gift.opened .bow{transform:translateX(-50%) translateY(-250px) scale(1.5) rotate(-15deg)}
+  .gift.opened{animation:none;opacity:0;pointer-events:none;transform:scale(1.3)}
+
+  /* ===== CARTÃO REVELADO ===== */
+  .card{opacity:0;transform:scale(.85);
+        transition:all 1.4s cubic-bezier(.2,.9,.3,1.2) .5s;
+        pointer-events:none;display:flex;flex-direction:column;
+        align-items:center;justify-content:center;max-width:680px;width:100%}
+  .card.show{opacity:1;transform:scale(1);pointer-events:auto}
+
+  .photo-frame{width:160px;height:160px;margin:0 auto 20px;border-radius:50%;
+               border:4px solid #f1c40f;overflow:hidden;
+               box-shadow:0 0 30px rgba(241,196,15,.6),0 0 60px rgba(74,144,226,.4);
+               animation:float 4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .photo-frame img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+                     font-size:78px;background:linear-gradient(135deg,#1e3a5f,#2c5f8f)}
+
+  .de{font-family:'Dancing Script',cursive;font-size:27px; /* 25+2 */
+      color:#f1c40f;margin-bottom:12px;line-height:1.3}
+  .natal{font-size:43px; /* 41+2 */
+         font-weight:600;letter-spacing:3px;margin:8px 0 16px;
+         background:linear-gradient(90deg,#fff,#ffd700,#fff);
+         -webkit-background-clip:text;background-clip:text;color:transparent;
+         text-shadow:0 0 30px rgba(255,215,0,.5)}
+
+  /* Mensagem poética */
+  .poem{font-family:'Cormorant Garamond',serif;font-style:italic;
+        font-size:21.5px; /* ~19.5+2 */
+        line-height:1.7;color:#e8eef7;
+        max-width:560px;margin:20px auto;padding:12px 28px;
+        border-left:2px solid rgba(241,196,15,.5);
+        border-right:2px solid rgba(241,196,15,.5)}
+
+  .ano{font-size:29px; /* 27+2 */
+       font-weight:600;color:#f1c40f;margin-top:20px;
+       text-shadow:0 0 20px #4a90e2,0 0 40px #f1c40f}
+
+  /* Botão flutuante de som */
+  #soundBtn{position:fixed;top:20px;right:20px;z-index:10;background:rgba(0,0,0,.45);
+            border:2px solid #f1c40f;color:#f1c40f;border-radius:50%;
+            width:52px;height:52px;font-size:24px;cursor:pointer;transition:all .3s}
+  #soundBtn:hover{background:#f1c40f;color:#0a1428;transform:scale(1.1)}
+
+  .hint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+        font-size:16px;opacity:.8;font-weight:600;z-index:10}
+
+  @media(max-width:600px){
+    body{font-size:16px}
+    .natal{font-size:32px}
+    .poem{font-size:18.5px;padding:10px 16px}
+    .ano{font-size:23px}
+    .photo-frame{width:130px;height:130px}
+    .de{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<button id="soundBtn" title="Ligar/Desligar música">🔊</button>
+
+<div class="stage">
+  <!-- PRENDA -->
+  <div class="gift" id="gift">
+    <div class="bow">🎁</div>
+    <div class="body"></div>
+    <div class="top"></div>
+  </div>
+
+  <!-- CARTÃO -->
+  <div class="card" id="card">
+    <div class="photo-frame" id="photoFrame"></div>
+
+    <div class="de">do teu amigo<br>Vítor Paulo Ferreira</div>
+    <div class="natal">🎄 FELIZ NATAL 🎄</div>
+
+    <!-- ✍️ MENSAGEM POÉTICA — substitui pelo teu texto -->
+    <div class="poem">
+      Há presentes que se embrulham em papel,<br>
+      e outros que se embrulham em memórias.<br>
+      Que este Natal te traga a luz mansa<br>
+      de tudo o que já rimos juntos,<br>
+      e que o novo ano te abra portas<br>
+      que ainda não sabias existir.
+    </div>
+
+    <div class="ano">✨ Excelente Ano Novo 2027 ✨</div>
+  </div>
+</div>
+
+<div class="hint" id="hint">👆 Clica na prenda para desembrulhar 🎁</div>
+
+<script>
+/* ============ CARREGAR FOTO (com fallback) ============ */
+window.addEventListener('DOMContentLoaded',()=>{
+  const frame=document.getElementById('photoFrame');
+  const testImg=new Image();
+  testImg.onload=()=>{
+    const img=document.createElement('img');
+    img.src='foto.jpg';img.alt='Foto especial';
+    frame.appendChild(img);
+  };
+  testImg.onerror=()=>{
+    frame.innerHTML='<div class="photo-placeholder">🎄</div>';
+  };
+  testImg.src='foto.jpg';
+});
+
+/* ============ CANVAS: NEVE, ESTRELAS, FOGOS ============ */
+const c=document.getElementById('sky'),ctx=c.getContext('2d');
+let W=c.width=innerWidth,H=c.height=innerHeight;
+addEventListener('resize',()=>{W=c.width=innerWidth;H=c.height=innerHeight});
+
+let snow=[],stars=[],fw=[];
+for(let i=0;i<110;i++)snow.push({x:Math.random()*W,y:Math.random()*H,
+  r:Math.random()*3+1,s:Math.random()*1.4+.5});
+
+function burstStars(cx,cy){
+  for(let i=0;i<130;i++){
+    const a=Math.random()*Math.PI*2,sp=Math.random()*7+2;
+    stars.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+      life:1,size:Math.random()*4+2,
+      color:Math.random()>.5?'#ffd700':'#fff'});
+  }
+}
+function firework(x,y,color){
+  for(let i=0;i<140;i++){
+    const a=(Math.PI*2*i)/140,sp=Math.random()*6+2;
+    fw.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,color});
+  }
+}
+function loop(){
+  ctx.fillStyle='rgba(10,20,40,0.22)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';
+  snow.forEach(s=>{s.y+=s.s;s.x+=Math.sin(s.y/30)*.5;
+    if(s.y>H){s.y=-5;s.x=Math.random()*W}
+    ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();});
+  stars.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=.012;
+    ctx.globalAlpha=p.life;ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();});
+  stars=stars.filter(p=>p.life>0);
+  fw.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=.05;f.life-=.014;
+    ctx.globalAlpha=f.life;ctx.fillStyle=f.color;
+    ctx.beginPath();ctx.arc(f.x,f.y,2.5,0,7);ctx.fill();});
+  fw=fw.filter(f=>f.life>0);
+  ctx.globalAlpha=1;requestAnimationFrame(loop);
+}
+loop();
+
+/* ============ MÚSICA: JINGLE BELLS ============ */
+let audioCtx=null,musicOn=true,loopTimer=null,oscNodes=[];
+function playNote(freq,start,dur,type='triangle',vol=0.10){
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.type=type;osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(vol,start+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001,start+dur);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(start);osc.stop(start+dur);
+  oscNodes.push(osc);
+}
+const N={E4:329.63,D4:293.66,C4:261.63,G4:392.00,F4:349.23,
+         G3:196.00,A3:220.00,B3:246.94,C5:523.25};
+const jingle=[
+  ['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],
+  ['E4',1],['G4',1],['C4',1.5],['D4',0.5],['E4',4],
+  ['F4',1],['F4',1],['F4',1.5],['F4',0.5],
+  ['F4',1],['E4',1],['E4',1],['E4',0.5],['E4',0.5],
+  ['E4',1],['D4',1],['D4',1],['E4',1],['D4',2],['G4',2]
+];
+function playJingleBells(){
+  if(!audioCtx)return;
+  const now=audioCtx.currentTime+0.1,beat=0.42;
+  let t=now;
+  jingle.forEach(([note,beats])=>{
+    const dur=beats*beat;
+    playNote(N[note],t,dur*0.95,'triangle',0.09);
+    playNote(N[note]/2,t,dur*0.9,'sine',0.04);
+    t+=dur;
+  });
+  const totalDur=(t-now)*1000;
+  if(musicOn)loopTimer=setTimeout(()=>{if(musicOn)playJingleBells();},totalDur+900);
+}
+function startMusic(){
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  if(musicOn)playJingleBells();
+}
+function stopMusic(){
+  musicOn=false;
+  if(loopTimer)clearTimeout(loopTimer);
+  oscNodes.forEach(o=>{try{o.stop()}catch(e){}});
+  oscNodes=[];
+}
+
+/* ============ INTERAÇÃO ============ */
+document.getElementById('gift').addEventListener('click',()=>{
+  const g=document.getElementById('gift');
+  const r=g.getBoundingClientRect();
+  burstStars(r.left+r.width/2,r.top+r.height/2);
+  g.classList.add('opened');
+  startMusic();
+
+  setTimeout(()=>{
+    document.getElementById('card').classList.add('show');
+    document.getElementById('hint').style.opacity='0';
+    setTimeout(()=>firework(W*.25,H*.35,'#ffd700'),1400);
+    setTimeout(()=>firework(W*.75,H*.35,'#4a90e2'),1900);
+    setTimeout(()=>firework(W*.5,H*.25,'#fff'),2400);
+    setTimeout(()=>firework(W*.35,H*.55,'#f1c40f'),2900);
+    setTimeout(()=>firework(W*.65,H*.55,'#ff6b6b'),3400);
+    setTimeout(()=>firework(W*.5,H*.4,'#1abc9c'),3900);
+  },800);
+});
+
+// Botão de som
+const soundBtn=document.getElementById('soundBtn');
+soundBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(musicOn){stopMusic();soundBtn.textContent='🔇';}
+  else{musicOn=true;soundBtn.textContent='🔊';
+       if(!audioCtx)startMusic();else{audioCtx.resume();playJingleBells();}}
+});
+</script>
+</body>
+</html>
